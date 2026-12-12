@@ -1,0 +1,190 @@
+﻿LAPORAN HASIL BELAJAR (RAPOR)
+Nama Murid
+	:
+	<<nama>>
+	Kelas
+	:
+	<<kelas>><<namakls>>
+	NISN
+	:
+	<<nisn>>
+	Fase
+	:
+	<<fase>>
+	Sekolah         
+	:
+	<<sekolah>>
+	Semester
+	:
+	<<semester>>
+	Alamat 
+	:
+	<<alamat>>
+	Tahun Pelajaran
+	:
+	<<tapel>>
+	
+
+1. INTRAKURIKULER
+No.
+	Mata Pelajaran
+	Nilai Akhir
+	Capaian Kompetensi
+	1
+	Pendidikan Agama dan Budi Pekerti
+	<<pabp>>
+	<<maxpabp>>
+	<<minpabp>>
+	2
+	Pendidikan Pancasila
+	<<pp>>
+	<<maxpp>>
+	<<minpp>>
+	3
+	Bahasa Indonesia
+	<<bi>>
+	<<maxbi>>
+	<<minbi>>
+	4
+	Matematika
+	<<mat>>
+	<<maxmat>>
+	<<minmat>>
+	5
+	Ilmu Pengetahuan Alam dan Sosial
+	<<ipas>>
+	<<maxipas>>
+	<<minipas>>
+	6
+	Pendidikan Jasmani, Olahraga dan Kesehatan
+	<<pjok>>
+	<<maxpjok>>
+	<<minpjok>>
+	7
+	Seni dan Budaya
+	<<sb>>
+	<<maxsb>>
+	<<minsb>>
+	8
+	Bahasa Inggris
+	<<bing>>
+	<<maxbing>>
+	<<minbing>>
+	9
+	KKA
+	<<kka>>
+	<<maxkka>>
+	<<minkka>>
+	10
+	Bahasa Jawa
+	<<jawa>>
+	<<maxjawa>>
+	<<minjawa>>
+	
+
+2. KOKURIKULER
+No.
+	Dimensi
+	Capaian Alur Perkembangan Kompetensi
+	1
+	<<dpl1>>
+	<<apk1>>
+	2
+	<<dpl7>>
+	<<apk7>>
+	3
+	<<dpl8>>
+	<<apk8>>
+	
+
+3. EKSTRAKURIKULER
+No.
+	Ekstrakurikuler
+	Pencapaian
+	Keterangan
+	1
+	<<ekstra1>>
+	<<nekstra1>>
+	<<ketekstra1>>
+	2
+	<<ekstra2>>
+	<<nekstra2>>
+	<<ketekstra2>>
+	
+
+4. KETIDAKHADIRAN
+Sakit
+	<<sakit>> hari
+	
+
+	Izin
+	<<izin>> hari
+	
+
+	Tanpa Keterangan
+	<<alpa>> hari
+	
+
+	
+
+5. CATATAN WALI KELAS
+<<saran>>
+	
+
+6. TANGGAPAN ORANG TUA/WALI MURID
+
+
+
+
+
+
+
+
+	
+
+
+
+Mengetahui,
+Orang Tua/Wali
+
+
+
+
+
+
+
+
+………………………..
+	Malang, 18 Desember 2026
+Wali Kelas <<kelas>><<namakls>>
+
+
+
+
+
+
+
+
+<<walas>>
+NIY. <<nipgr>>
+	
+
+	
+
+Mengetahui,
+Kepala Sekolah
+
+
+
+
+
+
+
+
+
+
+<<ks>>
+NIY. <<nipks>>
+	
+
+<<kelas>><<namakls>> | <<nama>> | <<nisn>>                                                                     Halaman :

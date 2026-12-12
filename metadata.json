@@ -1,0 +1,6 @@
+{
+  "name": "RaporKita",
+  "description": "Aplikasi bulk rapor sekolah Kurikulum Merdeka dari link Google Sheets lengkap dengan kustomisasi template, tanda tangan digital, dan cetak PDF otomatis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
