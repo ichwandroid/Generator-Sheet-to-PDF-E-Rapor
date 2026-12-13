@@ -39,6 +39,16 @@ export interface TpSheetMetadata {
   jenjang: EducationLevel | '';
 }
 
+export const DATA_SEKOLAH_SOURCE_VALUE = '__DATA_SEKOLAH__';
+
+export interface DataSekolahMetadata {
+  namaSekolah: string;
+  jenjang: EducationLevel | '';
+  tingkat: string;
+  fase: string;
+  semester: string;
+}
+
 export interface ParsedTpSheet {
   headers: string[];
   rows: string[][];
@@ -198,18 +208,214 @@ export function normalizeTingkat(raw: string): string {
   const cleaned = String(raw ?? '').trim();
   if (!cleaned) return '';
 
-  const withoutPrefix = cleaned.replace(/^kelas\s+/i, '').trim();
+  const withoutPrefix = cleaned.replace(/^(?:tingkat|kelas|kls)\s*[:\-]?\s*/i, '').trim();
+
+  // Match leading grade digit even when attached to class letter (e.g. "6B", "1A")
+  const leadingNumMatch = withoutPrefix.match(/^(1[0-2]|[1-9])(?=[A-Za-z\s.\-/]|$)/);
+  if (leadingNumMatch) {
+    return leadingNumMatch[1];
+  }
+
   const numMatch = withoutPrefix.match(/\b(1[0-2]|[1-9])\b/);
   if (numMatch) {
     return numMatch[1];
   }
 
-  const upperToken = withoutPrefix.toUpperCase().split(/[\s-]+/)[0];
+  const upperToken = withoutPrefix.toUpperCase().split(/[\s.\-/]+/)[0];
   if (upperToken && ROMAN_TO_ARABIC[upperToken]) {
     return ROMAN_TO_ARABIC[upperToken];
   }
 
   return withoutPrefix;
+}
+
+export function findDataSekolahTabTitle(
+  tabs: { sheetId: number; title: string }[]
+): string | null {
+  if (!tabs || tabs.length === 0) return null;
+  const exact = tabs.find((t) => normHeader(t.title) === 'data sekolah');
+  if (exact) return exact.title;
+  const contains = tabs.find((t) => normHeader(t.title).includes('data sekolah'));
+  if (contains) return contains.title;
+  const fallback = tabs.find((t) => {
+    const n = normHeader(t.title);
+    return n === 'sekolah' || n === 'identitas sekolah' || n === 'profil sekolah';
+  });
+  return fallback ? fallback.title : null;
+}
+
+function inferJenjangFromText(raw: string): EducationLevel | '' {
+  const upper = String(raw ?? '').trim().toUpperCase();
+  if (!upper) return '';
+  if (upper === 'SD' || upper === 'SMP' || upper === 'SMA' || upper === 'SMK') {
+    return upper;
+  }
+  if (/^(?:SD|SDN|SDS|SDI|SDIT|MIN|MIS|MI)\b/.test(upper) || /\bSEKOLAH DASAR\b/.test(upper)) {
+    return 'SD';
+  }
+  if (/^(?:SMP|SMPN|SMPS|SMPIT|MTSN|MTS)\b/.test(upper)) {
+    return 'SMP';
+  }
+  if (/^(?:SMK|SMKN|SMKS)\b/.test(upper)) {
+    return 'SMK';
+  }
+  if (/^(?:SMA|SMAN|SMAS|MAN|MA)\b/.test(upper)) {
+    return 'SMA';
+  }
+  return '';
+}
+
+function isLikelySekolahLabel(cell: string): boolean {
+  const n = normHeader(cell.replace(/[:=]+$/, ''));
+  if (!n) return false;
+  return (
+    n === 'no' ||
+    n === 'no.' ||
+    n === 'nama sekolah' ||
+    n === 'sekolah' ||
+    n === 'npsn' ||
+    n === 'nss' ||
+    n === 'jenjang' ||
+    n === 'tingkat' ||
+    n === 'tingkat kelas' ||
+    n === 'kelas' ||
+    n === 'rombel' ||
+    n === 'fase' ||
+    n === 'semester' ||
+    n === 'tahun pelajaran' ||
+    n === 'tahun ajaran' ||
+    n === 'tapel' ||
+    n.startsWith('alamat') ||
+    n.startsWith('kepala sekolah') ||
+    n.startsWith('wali kelas')
+  );
+}
+
+export function parseDataSekolahMetadata(rawMatrix: string[][]): DataSekolahMetadata {
+  const result: DataSekolahMetadata = {
+    namaSekolah: '',
+    jenjang: '',
+    tingkat: '',
+    fase: '',
+    semester: '',
+  };
+
+  if (!rawMatrix || rawMatrix.length === 0) return result;
+
+  let explicitTingkatRaw = '';
+  let kelasRaw = '';
+  let explicitFaseRaw = '';
+
+  // 1. Check for tabular header row (e.g., | NAMA SEKOLAH | TINGKAT | FASE | SEMESTER |)
+  const scanHeaderLimit = Math.min(rawMatrix.length, 20);
+  for (let r = 0; r < scanHeaderLimit; r++) {
+    const row = rawMatrix[r] || [];
+    const normCells = row.map((c) => normHeader(String(c ?? '').replace(/:$/, '')));
+    const headerKeywordsCount = normCells.filter((c) =>
+      ['tingkat', 'kelas', 'rombel', 'fase', 'semester', 'jenjang', 'nama sekolah', 'npsn'].includes(c)
+    ).length;
+
+    if (headerKeywordsCount >= 2 && r + 1 < rawMatrix.length) {
+      // Find the first non-empty data row below header row
+      for (let dr = r + 1; dr < Math.min(rawMatrix.length, r + 10); dr++) {
+        const dataRow = rawMatrix[dr] || [];
+        if (!dataRow.some((c) => String(c ?? '').trim() !== '')) continue;
+        // Skip if this row also looks like headers
+        const dataNormCount = dataRow.filter((c) => isLikelySekolahLabel(String(c ?? ''))).length;
+        if (dataNormCount >= 2) continue;
+
+        normCells.forEach((hdr, colIdx) => {
+          const val = String(dataRow[colIdx] ?? '').trim();
+          if (!val) return;
+          if (!result.namaSekolah && (hdr === 'nama sekolah' || hdr === 'sekolah')) {
+            result.namaSekolah = val;
+          } else if (!result.jenjang && hdr === 'jenjang') {
+            result.jenjang = inferJenjangFromText(val);
+          } else if (!explicitTingkatRaw && (hdr === 'tingkat' || hdr === 'tingkat kelas')) {
+            explicitTingkatRaw = val;
+          } else if (!kelasRaw && (hdr === 'kelas' || hdr === 'rombel')) {
+            kelasRaw = val;
+          } else if (!explicitFaseRaw && hdr === 'fase') {
+            explicitFaseRaw = val;
+          } else if (!result.semester && (hdr === 'semester' || hdr === 'sem')) {
+            result.semester = normalizeSemester(val);
+          }
+        });
+        break;
+      }
+    }
+  }
+
+  // 2. Scan key-value pairs across rows (e.g., | Tingkat | : | 1 | or | Fase : A |)
+  for (let r = 0; r < rawMatrix.length; r++) {
+    const row = rawMatrix[r] || [];
+    for (let c = 0; c < row.length; c++) {
+      const cell = String(row[c] ?? '').trim();
+      if (!cell) continue;
+      const n = normHeader(cell.replace(/[:=]+$/, ''));
+
+      const findKeyValue = (): string => {
+        const colonIdx = cell.indexOf(':');
+        if (colonIdx !== -1) {
+          const after = cell.slice(colonIdx + 1).trim();
+          if (after) return after;
+        }
+        for (let k = c + 1; k < Math.min(row.length, c + 6); k++) {
+          const v = String(row[k] ?? '').trim();
+          if (!v || v === ':' || v === '=' || v === '-') continue;
+          if (isLikelySekolahLabel(v)) return '';
+          return v;
+        }
+        return '';
+      };
+
+      if (!result.namaSekolah && (n === 'nama sekolah' || n === 'sekolah' || n === 'satuan pendidikan')) {
+        const v = findKeyValue();
+        if (v) result.namaSekolah = v;
+      } else if (!result.jenjang && (n === 'jenjang' || n === 'jenjang pendidikan')) {
+        const v = findKeyValue();
+        if (v) result.jenjang = inferJenjangFromText(v);
+      } else if (
+        !explicitTingkatRaw &&
+        (n === 'tingkat' || n === 'tingkat kelas' || n === 'tingkat / kelas' || n === 'tingkat/kelas')
+      ) {
+        const v = findKeyValue();
+        if (v) explicitTingkatRaw = v;
+      } else if (
+        !kelasRaw &&
+        (n === 'kelas' || n === 'rombel' || n === 'kelas / fase' || n === 'kelas/fase' || n === 'kelas / rombel')
+      ) {
+        const v = findKeyValue();
+        if (v) kelasRaw = v;
+      } else if (!explicitFaseRaw && (n === 'fase' || n === 'fase pembelajaran' || n.startsWith('fase '))) {
+        const v = findKeyValue();
+        if (v) explicitFaseRaw = v;
+      } else if (!result.semester && (n === 'semester' || n === 'sem' || n.startsWith('semester'))) {
+        const v = findKeyValue();
+        if (v) result.semester = normalizeSemester(v);
+      }
+    }
+  }
+
+  // Also allow extracting Fase embedded inside "Kelas / Fase" value (e.g. "I A / Fase A")
+  if (!explicitFaseRaw && kelasRaw) {
+    const faseInKelas = kelasRaw.match(/\bfase\s*([A-F])\b/i);
+    if (faseInKelas) {
+      explicitFaseRaw = faseInKelas[1].toUpperCase();
+    }
+  }
+
+  const tingkat = normalizeTingkat(explicitTingkatRaw) || normalizeTingkat(kelasRaw);
+  const fase = normalizeFase(explicitFaseRaw, tingkat);
+  const jenjang = result.jenjang || inferJenjangFromText(result.namaSekolah);
+
+  return {
+    namaSekolah: result.namaSekolah,
+    jenjang,
+    tingkat,
+    fase,
+    semester: result.semester,
+  };
 }
 
 export function inferFaseFromTingkat(tingkat: string): string {
@@ -534,10 +740,12 @@ export function extractTpRowsFromSheet(
   const seenKeys = new Set<string>();
 
   rows.forEach((row, rIdx) => {
-    const rawTingkat = getCell(row, selection.tingkatColumn);
+    const useDataSekolahTingkat = selection.tingkatColumn === DATA_SEKOLAH_SOURCE_VALUE;
+    const rawTingkat = useDataSekolahTingkat ? '' : getCell(row, selection.tingkatColumn);
     const tingkat = normalizeTingkat(rawTingkat) || normalizeTingkat(config.defaultTingkat) || '1';
 
-    const rawFase = getCell(row, selection.faseColumn);
+    const useDataSekolahFase = selection.faseColumn === DATA_SEKOLAH_SOURCE_VALUE;
+    const rawFase = useDataSekolahFase ? '' : getCell(row, selection.faseColumn);
     const fase =
       normalizeFase(rawFase, tingkat) ||
       normalizeFase(config.defaultFase, tingkat) ||

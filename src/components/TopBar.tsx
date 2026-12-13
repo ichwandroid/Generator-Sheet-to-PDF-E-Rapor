@@ -1,7 +1,7 @@
 import React from 'react';
 import { Printer } from 'lucide-react';
 
-export type WorkspaceTab = 'sheet' | 'students' | 'template' | 'signatures' | 'tp';
+export type WorkspaceTab = 'sheet' | 'template' | 'sum' | 'tp';
 
 interface TopBarProps {
   activeTab: WorkspaceTab;
@@ -12,10 +12,9 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: WorkspaceTab; label: string }[] = [
   { id: 'sheet', label: 'Sumber Sheet' },
-  { id: 'students', label: 'Data Siswa' },
-  { id: 'template', label: 'Desain Template' },
-  { id: 'signatures', label: 'Tanda Tangan' },
+  { id: 'template', label: 'Cetak Rapor' },
   { id: 'tp', label: 'Ekspor TP' },
+  { id: 'sum', label: 'Ekspor Nilai' },
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -26,7 +25,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-6 py-3.5">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 lg:gap-8 px-6 py-3.5">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"
@@ -37,7 +36,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </button>
 
         {/* Zone 2: Clean single-line navigation links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Navigasi utama">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6" aria-label="Navigasi utama">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (

@@ -438,7 +438,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               className={padY}
               style={{
                 border: `1px solid ${borderColor}`,
-                width: isBskap ? '25%' : '26%',
+                width: isBskap ? '21.5%' : '23%',
                 textAlign: 'center',
                 fontWeight: 700,
               }}
@@ -449,9 +449,10 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               className={padY}
               style={{
                 border: `1px solid ${borderColor}`,
-                width: isBskap ? '14.5%' : '66px',
+                width: isBskap ? '14%' : '70px',
                 textAlign: 'center',
                 fontWeight: 700,
+                whiteSpace: 'nowrap',
               }}
             >
               Nilai Akhir
@@ -460,7 +461,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               className={padY}
               style={{
                 border: `1px solid ${borderColor}`,
-                width: isBskap ? '54.5%' : undefined,
+                width: isBskap ? '58.5%' : undefined,
                 textAlign: 'center',
                 fontWeight: 700,
               }}
@@ -747,7 +748,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               className={padY}
               style={{
                 border: `1px solid ${borderColor}`,
-                width: isBskap ? '24%' : '18%',
+                width: isBskap ? '15%' : '14%',
                 textAlign: 'center',
                 fontWeight: 700,
               }}
@@ -758,7 +759,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               className={padY}
               style={{
                 border: `1px solid ${borderColor}`,
-                width: isBskap ? '50%' : undefined,
+                width: isBskap ? '59%' : undefined,
                 textAlign: 'center',
                 fontWeight: 700,
               }}
@@ -879,6 +880,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
             lineHeight: isBskap ? 1.3 : 1.45,
             minHeight: isBskap ? '34px' : '42px',
             backgroundColor: '#FFFFFF',
+            textAlign: 'justify',
           }}
         >
           {renderTextWithEnglishItalics(
@@ -892,6 +894,7 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
                 paddingTop: '5px',
                 borderTop: '1px dashed #CBD5E1',
                 fontWeight: 700,
+                textAlign: 'left',
               }}
             >
               Keterangan: {student.promotionStatus}
@@ -1542,13 +1545,13 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
               <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '6%' : '30px', fontWeight: 700 }}>
                 No.
               </th>
-              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '25%' : '26%', fontWeight: 700 }}>
+              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '21.5%' : '23%', fontWeight: 700 }}>
                 Mata Pelajaran
               </th>
-              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '14.5%' : '66px', fontWeight: 700 }}>
+              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '14%' : '70px', fontWeight: 700, whiteSpace: 'nowrap' }}>
                 Nilai Akhir
               </th>
-              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '54.5%' : undefined, fontWeight: 700 }}>
+              <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '58.5%' : undefined, fontWeight: 700 }}>
                 Capaian Kompetensi
               </th>
             </tr>
@@ -1756,10 +1759,10 @@ export const ReportCardDocument: React.FC<ReportCardDocumentProps> = ({
                   <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '20%' : '28%', fontWeight: 700 }}>
                     Ekstrakurikuler
                   </th>
-                  <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '24%' : '18%', fontWeight: 700 }}>
+                  <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '15%' : '14%', fontWeight: 700 }}>
                     Pencapaian
                   </th>
-                  <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '50%' : undefined, fontWeight: 700 }}>
+                  <th className={padY} style={{ border: `1px solid ${borderColor}`, width: isBskap ? '59%' : undefined, fontWeight: 700 }}>
                     Keterangan
                   </th>
                 </tr>

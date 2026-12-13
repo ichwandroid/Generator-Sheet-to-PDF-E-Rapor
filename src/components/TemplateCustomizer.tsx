@@ -41,7 +41,7 @@ function getDefaultForPreset(
       showParentResponseBox: true,
       showPromotionStatus: false,
       showParentSignature: true,
-      showDigitalQr: true,
+      showDigitalQr: false,
       showPageFooter: true,
       autoItalicEnglish: true,
       compactMode: false,

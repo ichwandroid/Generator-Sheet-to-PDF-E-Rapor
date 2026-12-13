@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
   FileSpreadsheet,
@@ -75,6 +75,15 @@ export const SheetImporter: React.FC<SheetImporterProps> = ({
   };
 
   const headers = sheetSource?.headers || [];
+
+  const visibleTabs = useMemo(() => {
+    if (!sheetSource) return [];
+    const cetakTabs = sheetSource.tabs.filter((tab) => {
+      const lower = tab.title.trim().toLowerCase();
+      return lower === 'cetak' || lower.startsWith('cetak');
+    });
+    return cetakTabs.length > 0 ? cetakTabs : sheetSource.tabs;
+  }, [sheetSource]);
 
   const updateField = (
     field: keyof Omit<ColumnMapping, 'subjects' | 'kokurikuler' | 'extracurriculars' | 'p5Projects'>,
@@ -220,11 +229,11 @@ export const SheetImporter: React.FC<SheetImporterProps> = ({
           )}
         </div>
 
-        {/* Sheet Tabs Selector if multiple tabs exist */}
+        {/* Sheet Tabs Selector: tampilkan hanya tab cetak */}
         {sheetSource && sheetSource.tabs.length > 1 && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
             <span className="text-xs font-semibold text-slate-600">Pilih Tab Sheet:</span>
-            {sheetSource.tabs.map((tab) => {
+            {visibleTabs.map((tab) => {
               const active = tab.title === sheetSource.activeTabTitle;
               return (
                 <button

@@ -59,7 +59,7 @@ export const BulkPrintModal: React.FC<BulkPrintModalProps> = ({
 
         {selectedCount === 0 ? (
           <div className="py-8 text-center text-sm text-slate-600">
-            Belum ada siswa yang dicentang. Pilih minimal 1 siswa di tab Data Siswa untuk mencetak rapor.
+            Belum ada data siswa yang siap dicetak. Muat data siswa terlebih dahulu di tab Sumber Sheet.
           </div>
         ) : (
           <div className="mt-5 space-y-3">
